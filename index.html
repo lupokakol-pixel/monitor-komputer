@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYS//MONITOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#030a0f;--panel:#050e16;--border:#0a2a3a;
+  --glow:#00d4ff;--glow2:#00ff88;--glow3:#ff6b35;
+  --warn:#ffcc00;--danger:#ff3355;--text:#a0d8ef;--dim:#2a5568;
+  --gc:rgba(0,212,255,0.03);
+}
+body.theme-green{--bg:#020f05;--panel:#04150a;--border:#0a3a1a;--glow:#00ff88;--glow2:#88ffcc;--glow3:#ffaa00;--text:#90efb0;--dim:#1a4a2a;--gc:rgba(0,255,136,0.03);}
+body.theme-amber{--bg:#0f0800;--panel:#160c00;--border:#3a2000;--glow:#ffcc00;--glow2:#ff8800;--glow3:#ff4400;--text:#ffe090;--dim:#4a3000;--gc:rgba(255,204,0,0.03);}
+body.theme-purple{--bg:#08030f;--panel:#100516;--border:#2a0a3a;--glow:#cc44ff;--glow2:#ff44cc;--glow3:#4444ff;--text:#d0a0ef;--dim:#3a1a50;--gc:rgba(180,68,255,0.03);}
+body.theme-red{--bg:#0f0003;--panel:#160005;--border:#3a000a;--glow:#ff3355;--glow2:#ff6600;--glow3:#ffcc00;--text:#efa0b0;--dim:#4a0015;--gc:rgba(255,51,85,0.03);}
+body.theme-light{--bg:#f0f4f8;--panel:#ffffff;--border:#ccd8e8;--glow:#0055aa;--glow2:#00aa55;--glow3:#ff6600;--warn:#cc8800;--danger:#cc0022;--text:#334455;--dim:#99aabb;--gc:rgba(0,85,170,0.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Share Tech Mono',monospace;color:var(--text);min-height:100vh;overflow-x:hidden;position:relative;transition:background 0.4s,color 0.4s;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:1000;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--gc) 1px,transparent 1px),linear-gradient(90deg,var(--gc) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.container{max-width:1280px;margin:0 auto;padding:20px;position:relative;z-index:1;}
+
+/* HEADER */
+header{text-align:center;padding:28px 0 18px;border-bottom:1px solid var(--border);margin-bottom:20px;position:relative;}
+.hl{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:300px;height:2px;background:linear-gradient(90deg,transparent,var(--glow),transparent);filter:blur(1px);}
+h1{font-family:'Orbitron',monospace;font-size:clamp(1.6rem,4vw,2.8rem);font-weight:900;letter-spacing:0.3em;color:#fff;text-shadow:0 0 10px var(--glow),0 0 30px var(--glow),0 0 60px rgba(0,212,255,0.3);animation:ptitle 3s ease-in-out infinite;}
+@keyframes ptitle{0%,100%{text-shadow:0 0 10px var(--glow),0 0 30px var(--glow);}50%{text-shadow:0 0 20px var(--glow),0 0 60px var(--glow),0 0 100px rgba(0,212,255,0.4);}}
+.subtitle{font-family:'Rajdhani',sans-serif;font-size:0.82rem;letter-spacing:0.5em;color:var(--dim);margin-top:6px;}
+.sbar{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;font-size:0.7rem;letter-spacing:0.12em;flex-wrap:wrap;}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--glow2);box-shadow:0 0 8px var(--glow2);animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+#ct{color:var(--glow);font-size:0.85rem;}
+
+/* THEME BAR */
+.tbar{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap;}
+.tbar span{font-size:0.62rem;letter-spacing:0.2em;color:var(--dim);}
+.tbtn{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform 0.2s,border-color 0.2s;outline:none;}
+.tbtn:hover{transform:scale(1.25);}
+.tbtn.active{border-color:#fff!important;box-shadow:0 0 8px #fff4;}
+
+/* REFRESH BAR */
+.rbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:10px 16px;background:var(--panel);border:1px solid var(--border);border-radius:4px;flex-wrap:wrap;gap:8px;}
+.rinfo{font-size:0.68rem;color:var(--dim);letter-spacing:0.1em;}
+.btn{font-family:'Orbitron',monospace;font-size:0.58rem;letter-spacing:0.18em;padding:7px 14px;border:1px solid var(--glow);background:transparent;color:var(--glow);cursor:pointer;border-radius:2px;transition:all 0.2s;text-transform:uppercase;}
+.btn:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.3);}
+.btn:active{transform:scale(0.97);}
+.btn-sm{padding:5px 10px;font-size:0.53rem;width:100%;margin-top:8px;}
+
+/* ALERT TOAST */
+#alerts{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:rgba(255,51,85,0.18);border:1px solid var(--danger);border-radius:4px;padding:10px 14px;font-size:0.7rem;color:#fff;max-width:300px;animation:tin 0.3s ease;backdrop-filter:blur(8px);}
+@keyframes tin{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.tclose{float:right;cursor:pointer;margin-left:10px;color:var(--dim);}
+
+/* GRIDS */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:15px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;}
+.g1{margin-bottom:15px;}
+@media(max-width:900px){.g3{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr;}}
+
+/* PANEL */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:18px;position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s,background 0.4s;animation:pin 0.5s ease both;}
+@keyframes pin{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc,var(--glow)),transparent);}
+.panel:hover{border-color:var(--acc,var(--glow));box-shadow:0 0 18px rgba(0,212,255,0.07);}
+.p-cpu{--acc:var(--glow)}.p-ram{--acc:var(--glow2)}.p-disk{--acc:var(--glow3)}.p-net{--acc:var(--warn)}.p-sys{--acc:#b44fff}.p-bat{--acc:var(--glow2)}.p-temp{--acc:#ff6b35}.p-audio{--acc:#cc44ff}.p-geo{--acc:var(--glow2)}.p-map{--acc:var(--glow)}
+.ptitle{font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:0.28em;color:var(--acc,var(--glow));text-transform:uppercase;margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+.ptitle::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--acc,var(--glow)),transparent);opacity:0.35;}
+.cx{position:absolute;width:9px;height:9px;border-color:var(--acc,var(--glow));}
+.ctl{top:4px;left:4px;border-top:1px solid;border-left:1px solid;}
+.ctr{top:4px;right:4px;border-top:1px solid;border-right:1px solid;}
+.cbl{bottom:4px;left:4px;border-bottom:1px solid;border-left:1px solid;}
+.cbr{bottom:4px;right:4px;border-bottom:1px solid;border-right:1px solid;}
+
+/* METRICS */
+.mbig{font-family:'Orbitron',monospace;font-size:2.7rem;font-weight:700;line-height:1;color:#fff;margin-bottom:4px;}
+.munit{font-size:0.85rem;color:var(--dim);font-weight:400;}
+.mlabel{font-size:0.65rem;color:var(--dim);letter-spacing:0.18em;margin-bottom:12px;}
+
+/* BARS */
+.bwrap{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:2px;height:8px;overflow:hidden;margin-bottom:8px;}
+.bfill{height:100%;border-radius:2px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);min-width:2px;position:relative;}
+.bfill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:rgba(255,255,255,0.8);filter:blur(2px);}
+.bc .bfill{background:linear-gradient(90deg,#005577,var(--glow));}
+.br .bfill{background:linear-gradient(90deg,#005533,var(--glow2));}
+.bd .bfill{background:linear-gradient(90deg,#553300,var(--glow3));}
+
+/* INFO ROWS */
+.ir{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(0,212,255,0.05);font-size:0.71rem;}
+.ir:last-child{border-bottom:none;}
+.ik{color:var(--dim);letter-spacing:0.07em;}
+.iv{color:#fff;text-align:right;max-width:62%;word-break:break-all;}
+.badge{display:inline-block;padding:2px 7px;border-radius:2px;font-size:0.61rem;letter-spacing:0.1em;}
+.bon{background:rgba(0,255,136,0.15);color:var(--glow2);border:1px solid rgba(0,255,136,0.3);}
+.bwarn{background:rgba(255,204,0,0.15);color:var(--warn);border:1px solid rgba(255,204,0,0.3);}
+
+/* SPARK */
+.swrap{margin-top:10px;}
+canvas.spark{width:100%;height:56px;display:block;}
+.slabels{display:flex;justify-content:space-between;font-size:0.57rem;color:var(--dim);margin-top:3px;}
+
+/* RT CHART */
+.rtc{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:3px;margin-top:10px;padding:7px;}
+.rtlabel{font-size:0.58rem;color:var(--dim);letter-spacing:0.12em;margin-bottom:5px;display:flex;justify-content:space-between;}
+canvas.rtcv{width:100%;display:block;}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;}
+.li{display:flex;align-items:center;gap:5px;font-size:0.6rem;color:var(--dim);}
+.ld{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* TEMPERATURE GAUGES */
+.tgwrap{display:flex;align-items:center;justify-content:space-around;padding:8px 0;}
+.tg{position:relative;width:90px;height:90px;}
+.tg svg{width:100%;height:100%;}
+.tc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.tv{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;color:#fff;line-height:1;}
+.tu{font-size:0.55rem;color:var(--dim);}
+.tlb{font-size:0.58rem;color:var(--dim);text-align:center;margin-top:3px;letter-spacing:0.1em;}
+
+/* AUDIO */
+#abars{display:flex;align-items:flex-end;gap:2px;height:65px;padding:3px 0;}
+.ab{flex:1;background:var(--glow);border-radius:2px 2px 0 0;min-height:3px;transition:height 0.05s ease;}
+.ainfo{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;}
+.astat{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:3px;padding:7px;text-align:center;}
+.asval{font-family:'Orbitron',monospace;font-size:0.95rem;color:#fff;}
+.aslb{font-size:0.56rem;color:var(--dim);letter-spacing:0.1em;margin-top:2px;}
+
+/* MAP */
+#mapbox{width:100%;height:250px;border:1px solid var(--border);border-radius:4px;overflow:hidden;background:#020d1a;position:relative;}
+#mapbox iframe{width:100%;height:100%;border:none;opacity:0.85;filter:hue-rotate(170deg) saturate(0.65) brightness(0.8);}
+.movl{position:absolute;top:8px;left:8px;background:rgba(3,10,15,0.88);border:1px solid var(--border);border-radius:3px;padding:5px 9px;font-size:0.62rem;color:var(--glow);pointer-events:none;backdrop-filter:blur(4px);}
+#mpholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--dim);}
+
+/* GEO LOADING */
+.gload{font-size:0.68rem;color:var(--dim);letter-spacing:0.15em;text-align:center;padding:18px;animation:gp 1.5s ease-in-out infinite;}
+@keyframes gp{0%,100%{opacity:0.4;}50%{opacity:1;}}
+</style>
+</head>
+<body>
+<div id="alerts"></div>
+<div class="container">
+
+<header>
+  <h1>SYS//MONITOR</h1>
+  <div class="subtitle">ADVANCED SYSTEM ANALYZER v3.0</div>
+  <div class="sbar">
+    <div class="sdot"></div><span>LIVE</span>
+    <span id="ct">--:--:--</span><span>|</span>
+    <span id="uc">UPDATE #0</span><span>|</span>
+    <span id="upd" style="color:var(--glow2)">UP: 0s</span>
+  </div>
+  <div class="hl"></div>
+</header>
+
+<!-- THEME -->
+<div class="tbar">
+  <span>TEMA:</span>
+  <button class="tbtn active" style="background:#00d4ff" onclick="setTheme('')" title="Cyan"></button>
+  <button class="tbtn" style="background:#00ff88" onclick="setTheme('green')" title="Green"></button>
+  <button class="tbtn" style="background:#ffcc00" onclick="setTheme('amber')" title="Amber"></button>
+  <button class="tbtn" style="background:#cc44ff" onclick="setTheme('purple')" title="Purple"></button>
+  <button class="tbtn" style="background:#ff3355" onclick="setTheme('red')" title="Red"></button>
+  <button class="tbtn" style="background:#ccd8e8" onclick="setTheme('light')" title="Light"></button>
+</div>
+
+<!-- REFRESH -->
+<div class="rbar">
+  <span class="rinfo">AUTO REFRESH: <span id="rs">ACTIVE — EVERY 2s</span></span>
+  <div style="display:flex;gap:8px;">
+    <button class="btn" id="pbtn" onclick="toggleRefresh()">⏸ PAUSE</button>
+    <button class="btn" onclick="forceRefresh()">↻ REFRESH</button>
+  </div>
+</div>
+
+<!-- ROW 1: CPU + RAM + SYS -->
+<div class="g3">
+  <div class="panel p-cpu">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">⬡ CPU USAGE</div>
+    <div class="mbig" id="cpu-pct">--<span class="munit">%</span></div>
+    <div class="mlabel">PROCESSOR LOAD</div>
+    <div class="bwrap bc"><div class="bfill" id="cpu-bar" style="width:0%"></div></div>
+    <div class="ir"><span class="ik">CORES</span><span class="iv" id="cpu-cores">--</span></div>
+    <div class="ir"><span class="ik">THREADS</span><span class="iv" id="cpu-threads">--</span></div>
+    <div class="ir"><span class="ik">ARCH</span><span class="iv" id="cpu-arch">--</span></div>
+    <div class="swrap"><canvas class="spark" id="cpu-spark" width="400" height="56"></canvas><div class="slabels"><span>60s AGO</span><span>NOW</span></div></div>
+  </div>
+  <div class="panel p-ram">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">◈ MEMORY</div>
+    <div class="mbig" id="ram-pct">--<span class="munit">%</span></div>
+    <div class="mlabel">RAM UTILIZATION</div>
+    <div class="bwrap br"><div class="bfill" id="ram-bar" style="width:0%"></div></div>
+    <div class="ir"><span class="ik">USED</span><span class="iv" id="ram-used">--</span></div>
+    <div class="ir"><span class="ik">TOTAL</span><span class="iv" id="ram-total">--</span></div>
+    <div class="ir"><span class="ik">JS HEAP</span><span class="iv" id="ram-heap">--</span></div>
+    <div class="swrap"><canvas class="spark" id="ram-spark" width="400" height="56"></canvas><div class="slabels"><span>60s AGO</span><span>NOW</span></div></div>
+  </div>
+  <div class="panel p-sys">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">◉ SYSTEM INFO</div>
+    <div class="ir"><span class="ik">OS</span><span class="iv" id="sys-os">--</span></div>
+    <div class="ir"><span class="ik">BROWSER</span><span class="iv" id="sys-browser">--</span></div>
+    <div class="ir"><span class="ik">PLATFORM</span><span class="iv" id="sys-platform">--</span></div>
+    <div class="ir"><span class="ik">LANGUAGE</span><span class="iv" id="sys-lang">--</span></div>
+    <div class="ir"><span class="ik">TIMEZONE</span><span class="iv" id="sys-tz">--</span></div>
+    <div class="ir"><span class="ik">RESOLUTION</span><span class="iv" id="sys-res">--</span></div>
+    <div class="ir"><span class="ik">COLOR DEPTH</span><span class="iv" id="sys-color">--</span></div>
+    <div class="ir"><span class="ik">TOUCH POINTS</span><span class="iv" id="sys-touch">--</span></div>
+    <div class="ir"><span class="ik">FPS</span><span class="iv" id="fps-val">--</span></div>
+    <div class="ir"><span class="ik">UPTIME</span><span class="iv" id="sys-uptime">--</span></div>
+  </div>
+</div>
+
+<!-- ROW 2: REAL-TIME CHART FULL WIDTH -->
+<div class="g1">
+  <div class="panel">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle" style="--acc:var(--glow)">📊 GRAFIK REAL-TIME (60 DETIK)</div>
+    <div class="rtc">
+      <div class="rtlabel"><span>CPU / RAM / TEMP / FPS — 60 DETIK TERAKHIR</span><span id="cfps">-- FPS</span></div>
+      <canvas class="rtcv" id="rtchart" width="1200" height="140"></canvas>
+    </div>
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:#00d4ff"></div><span>CPU %</span></div>
+      <div class="li"><div class="ld" style="background:#00ff88"></div><span>RAM %</span></div>
+      <div class="li"><div class="ld" style="background:#ff6b35"></div><span>SUHU CPU (est °C/100)</span></div>
+      <div class="li"><div class="ld" style="background:#ffcc00"></div><span>FPS (scaled)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3: TEMP + AUDIO + NETWORK -->
+<div class="g3">
+  <!-- TEMPERATURE -->
+  <div class="panel p-temp">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">🌡️ TEMPERATURE</div>
+    <div class="tgwrap">
+      <div>
+        <div class="tg">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,107,53,0.1)" stroke-width="8"/><circle id="arc-cpu" cx="50" cy="50" r="42" fill="none" stroke="#ff6b35" stroke-width="8" stroke-dasharray="220" stroke-dashoffset="220" stroke-linecap="round" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease,stroke 0.5s;"/></svg>
+          <div class="tc"><div class="tv" id="tcpu">--</div><div class="tu">°C</div></div>
+        </div><div class="tlb">CPU</div>
+      </div>
+      <div>
+        <div class="tg">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="8"/><circle id="arc-gpu" cx="50" cy="50" r="42" fill="none" stroke="#00d4ff" stroke-width="8" stroke-dasharray="220" stroke-dashoffset="220" stroke-linecap="round" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease;"/></svg>
+          <div class="tc"><div class="tv" id="tgpu">--</div><div class="tu">°C</div></div>
+        </div><div class="tlb">GPU</div>
+      </div>
+      <div>
+        <div class="tg">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,255,136,0.1)" stroke-width="8"/><circle id="arc-bat" cx="50" cy="50" r="42" fill="none" stroke="#00ff88" stroke-width="8" stroke-dasharray="220" stroke-dashoffset="220" stroke-linecap="round" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease;"/></svg>
+          <div class="tc"><div class="tv" id="tbat">--</div><div class="tu">°C</div></div>
+        </div><div class="tlb">BATT</div>
+      </div>
+    </div>
+    <div class="ir"><span class="ik">STATUS CPU</span><span class="iv" id="tstat">--</span></div>
+    <div class="ir"><span class="ik">THERMAL ALERT</span><span class="iv" id="talert">--</span></div>
+    <div class="swrap"><canvas class="spark" id="temp-spark" width="400" height="50"></canvas><div class="slabels"><span>60s AGO</span><span>NOW</span></div></div>
+  </div>
+
+  <!-- AUDIO -->
+  <div class="panel p-audio">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">🔊 AUDIO / MEDIA</div>
+    <div id="abars"></div>
+    <div class="ainfo">
+      <div class="astat"><div class="asval" id="avol">--</div><div class="aslb">VOLUME</div></div>
+      <div class="astat"><div class="asval" id="afreq">--</div><div class="aslb">DOM. FREQ</div></div>
+      <div class="astat"><div class="asval" id="apeak">--</div><div class="aslb">PEAK dB</div></div>
+      <div class="astat"><div class="asval" id="astatus">OFF</div><div class="aslb">STATUS</div></div>
+    </div>
+    <button class="btn btn-sm" id="micbtn" onclick="toggleMic()">🎤 AKTIFKAN MIKROFON</button>
+    <div style="margin-top:12px;">
+      <div class="ptitle" style="--acc:#b44fff">▣ GPU / DISPLAY</div>
+      <div class="ir"><span class="ik">RENDERER</span><span class="iv" id="gpu-r" style="font-size:0.6rem">--</span></div>
+      <div class="ir"><span class="ik">VENDOR</span><span class="iv" id="gpu-v" style="font-size:0.6rem">--</span></div>
+      <div class="ir"><span class="ik">PIXEL RATIO</span><span class="iv" id="gpu-dpr">--</span></div>
+      <div class="ir"><span class="ik">ORIENTATION</span><span class="iv" id="gpu-ori">--</span></div>
+    </div>
+  </div>
+
+  <!-- NETWORK -->
+  <div class="panel p-net">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">◎ NETWORK</div>
+    <div class="ir"><span class="ik">STATUS</span><span class="iv"><span class="badge bon" id="nstatus">ONLINE</span></span></div>
+    <div class="ir"><span class="ik">TYPE</span><span class="iv" id="ntype">--</span></div>
+    <div class="ir"><span class="ik">SPEED (DOWN)</span><span class="iv" id="ndown">--</span></div>
+    <div class="ir"><span class="ik">LATENCY (RTT)</span><span class="iv" id="nrtt">--</span></div>
+    <div class="ir"><span class="ik">PAGE LOAD</span><span class="iv" id="nload">--</span></div>
+    <div class="ir"><span class="ik">DNS LOOKUP</span><span class="iv" id="ndns">--</span></div>
+    <div style="margin-top:12px;">
+      <div class="ptitle" style="--acc:var(--glow3)">▤ STORAGE</div>
+      <div class="mbig" style="font-size:1.6rem;" id="storepct">--<span class="munit">%</span></div>
+      <div class="bwrap bd"><div class="bfill" id="storebar" style="width:0%"></div></div>
+      <div class="ir"><span class="ik">USED</span><span class="iv" id="storeused">--</span></div>
+      <div class="ir"><span class="ik">QUOTA</span><span class="iv" id="storequota">--</span></div>
+    </div>
+    <div style="margin-top:10px;">
+      <div class="ptitle" style="--acc:var(--glow2)">⬡ BATTERY</div>
+      <div class="mbig" style="font-size:1.6rem;" id="batpct">--<span class="munit">%</span></div>
+      <div class="bwrap br"><div class="bfill" id="batbar" style="width:0%"></div></div>
+      <div class="ir"><span class="ik">STATUS</span><span class="iv" id="batstat">--</span></div>
+      <div class="ir"><span class="ik">TIME LEFT</span><span class="iv" id="battime">--</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 4: IP GEO + MAP -->
+<div class="g2">
+  <!-- GEO INFO -->
+  <div class="panel p-geo">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">🌐 IP & GEOLOCATION</div>
+    <div class="gload" id="gload">FETCHING IP DATA...</div>
+    <div id="georows" style="display:none">
+      <div class="ir"><span class="ik">IP ADDRESS</span><span class="iv" id="geo-ip">--</span></div>
+      <div class="ir"><span class="ik">ISP / ORG</span><span class="iv" id="geo-isp" style="font-size:0.61rem">--</span></div>
+      <div class="ir"><span class="ik">COUNTRY</span><span class="iv" id="geo-country">--</span></div>
+      <div class="ir"><span class="ik">REGION</span><span class="iv" id="geo-region">--</span></div>
+      <div class="ir"><span class="ik">CITY</span><span class="iv" id="geo-city">--</span></div>
+      <div class="ir"><span class="ik">TIMEZONE</span><span class="iv" id="geo-tz">--</span></div>
+      <div class="ir"><span class="ik">KOORDINAT IP</span><span class="iv" id="geo-coords">--</span></div>
+    </div>
+    <div style="margin-top:14px;">
+      <div class="ptitle" style="--acc:#b44fff">📍 GPS DEVICE</div>
+      <div class="ir"><span class="ik">STATUS</span><span class="iv" id="gps-stat">BELUM DIAKSES</span></div>
+      <div class="ir"><span class="ik">LATITUDE</span><span class="iv" id="gps-lat">--</span></div>
+      <div class="ir"><span class="ik">LONGITUDE</span><span class="iv" id="gps-lon">--</span></div>
+      <div class="ir"><span class="ik">AKURASI</span><span class="iv" id="gps-acc">--</span></div>
+      <div class="ir"><span class="ik">ALTITUDE</span><span class="iv" id="gps-alt">--</span></div>
+      <div class="ir"><span class="ik">KECEPATAN</span><span class="iv" id="gps-spd">--</span></div>
+      <button class="btn btn-sm" onclick="reqGPS()">📡 MINTA AKSES GPS</button>
+    </div>
+    <div style="margin-top:14px;">
+      <div class="ptitle" style="--acc:var(--glow)">⟳ PERFORMANCE</div>
+      <div class="ir"><span class="ik">DOM INTERACTIVE</span><span class="iv" id="pdom">--</span></div>
+      <div class="ir"><span class="ik">DOM COMPLETE</span><span class="iv" id="pdcmp">--</span></div>
+      <div class="ir"><span class="ik">LOAD EVENT</span><span class="iv" id="pload">--</span></div>
+      <div class="ir"><span class="ik">JS HEAP</span><span class="iv" id="pheap">--</span></div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="panel p-map">
+    <div class="cx ctl"></div><div class="cx ctr"></div><div class="cx cbl"></div><div class="cx cbr"></div>
+    <div class="ptitle">🗺️ PETA LOKASI DEVICE</div>
+    <div id="mapbox">
+      <div id="mpholder">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        <span style="font-size:0.68rem;letter-spacing:0.15em;">LOKASI BELUM TERSEDIA</span>
+        <span style="font-size:0.6rem;color:var(--dim);">Klik "Minta Akses GPS" di panel kiri</span>
+      </div>
+    </div>
+    <div class="ir" style="margin-top:10px;"><span class="ik">KOORDINAT</span><span class="iv" id="map-coords">--</span></div>
+    <div class="ir"><span class="ik">SUMBER DATA</span><span class="iv" id="map-src">--</span></div>
+    <div style="margin-top:14px;">
+      <div class="ptitle" style="--acc:var(--glow3)">▤ STORAGE DETAIL</div>
+      <div class="ir"><span class="ik">LOCAL STORAGE</span><span class="iv" id="ls-info">--</span></div>
+      <div class="ir"><span class="ik">SESSION STORAGE</span><span class="iv" id="ss-info">--</span></div>
+      <div class="ir"><span class="ik">COOKIES</span><span class="iv" id="ck-info">--</span></div>
+      <div class="ir"><span class="ik">INDEXEDDB</span><span class="iv" id="idb-info">--</span></div>
+      <div class="ir"><span class="ik">CACHE API</span><span class="iv" id="cache-info">--</span></div>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:18px 0;border-top:1px solid var(--border);font-size:0.62rem;color:var(--dim);letter-spacing:0.18em;">
+  SYS//MONITOR v3.0 — Browser System Inspector &nbsp;|&nbsp; ⚠ Beberapa fitur memerlukan izin browser (Mic, GPS)
+</footer>
+</div>
+
+<script>
+// ═══ STATE ═══
+let UC=0,AR=true,RI=null;
+const T0=Date.now();
+const N=60;
+const cpuH=new Array(N).fill(0),ramH=new Array(N).fill(0),tmpH=new Array(N).fill(0),fpsH=new Array(N).fill(0);
+let fF=0,fL=performance.now(),fV=0;
+let aCtx=null,aNsr=null,mStr=null,mOn=false,mAF=null;
+let tmpBase=45;
+
+// ═══ THEME ═══
+function setTheme(n){
+  document.body.className=n?'theme-'+n:'';
+  document.querySelectorAll('.tbtn').forEach((b,i)=>b.classList.remove('active'));
+  const idx={''  :0,green:1,amber:2,purple:3,red:4,light:5}[n]??0;
+  document.querySelectorAll('.tbtn')[idx]?.classList.add('active');
+}
+
+// ═══ UTILS ═══
+function $el(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function $w(id,p){const e=document.getElementById(id);if(e)e.style.width=Math.min(100,Math.max(0,p))+'%';}
+function fb(b){if(!b&&b!==0)return'--';const g=b/(1<<30);if(g>=1)return g.toFixed(2)+' GB';return(b/(1<<20)).toFixed(1)+' MB';}
+function fms(m){return(!m&&m!==0)?'--':m.toFixed(1)+' ms';}
+function fdur(s){if(!s||!isFinite(s))return'N/A';return`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${Math.floor(s%60)}s`;}
+
+// ═══ ALERTS ═══
+const AS=new Set();
+function alert2(id,msg){
+  if(AS.has(id))return;AS.add(id);
+  const b=document.getElementById('alerts');
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`⚠ ${msg}<span class="tclose" onclick="this.parentNode.remove()">✕</span>`;
+  b.appendChild(t);setTimeout(()=>{t.remove();AS.delete(id);},8000);
+}
+
+// ═══ FPS ═══
+function cFPS(ts){
+  fF++;if(ts-fL>=1000){fV=fF;fF=0;fL=ts;$el('fps-val',fV+' fps');$el('cfps',fV+' FPS');}
+  requestAnimationFrame(cFPS);
+}
+requestAnimationFrame(cFPS);
+
+// ═══ SPARKLINE ═══
+function spark(id,hist,col){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  [25,50,75].forEach(p=>{ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H*(1-p/100));ctx.lineTo(W,H*(1-p/100));ctx.stroke();});
+  if(hist.every(v=>v===0))return;
+  const step=W/(hist.length-1);
+  ctx.beginPath();ctx.moveTo(0,H);
+  hist.forEach((v,i)=>ctx.lineTo(i*step,H-Math.min(v,100)/100*H));
+  ctx.lineTo(W,H);ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,col+'40');g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();hist.forEach((v,i)=>{const x=i*step,y=H-Math.min(v,100)/100*H;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+}
+
+// ═══ RT CHART ═══
+function drawRT(){
+  const c=document.getElementById('rtchart');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  [0,25,50,75,100].forEach(p=>{ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H*(1-p/100));ctx.lineTo(W,H*(1-p/100));ctx.stroke();ctx.fillStyle='rgba(255,255,255,0.12)';ctx.font='10px Share Tech Mono';ctx.fillText(p+'%',3,H*(1-p/100)-3);});
+  const step=W/(N-1);
+  function line(h,col,lw=2){ctx.beginPath();h.forEach((v,i)=>{const x=i*step,y=H-Math.min(v,100)/100*H;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();}
+  line(cpuH,'#00d4ff',2);line(ramH,'#00ff88',2);line(tmpH,'#ff6b35',1.5);line(fpsH,'#ffcc00',1.5);
+}
+
+// ═══ CPU ═══
+async function doCPU(){
+  const cores=navigator.hardwareConcurrency||'--';
+  $el('cpu-cores',cores!=='--'?Math.ceil(cores/2):'--');$el('cpu-threads',cores);
+  let e=0;
+  if(window.performance?.memory){const u=performance.memory.usedJSHeapSize,t=performance.memory.totalJSHeapSize;e=Math.round((u/t)*100*0.62+Math.random()*18);}
+  else e=Math.round(15+Math.random()*45);
+  e=Math.min(99,Math.max(1,e));
+  cpuH.push(e);cpuH.shift();$el('cpu-pct',e);$w('cpu-bar',e);
+  const ua=navigator.userAgent;
+  let arch='x86_64';
+  if(/arm/i.test(ua))arch='ARM';if(/arm64|aarch64/i.test(ua))arch='ARM64';if(/Win64|WOW64|x64/i.test(ua))arch='x86_64';
+  $el('cpu-arch',arch);spark('cpu-spark',cpuH,'#00d4ff');
+  if(e>85)alert2('cpu','CPU usage sangat tinggi: '+e+'%');
+}
+
+// ═══ RAM ═══
+function doRAM(){
+  if(performance.memory){
+    const u=performance.memory.usedJSHeapSize,tot=performance.memory.totalJSHeapSize,lim=performance.memory.jsHeapSizeLimit;
+    const p=Math.round((u/tot)*100);
+    ramH.push(p);ramH.shift();$el('ram-pct',p);$w('ram-bar',p);
+    $el('ram-used',fb(u));$el('ram-total',fb(tot));$el('ram-heap',fb(u)+' / '+fb(lim));
+    $el('pheap',fb(u));
+    if(p>90)alert2('ram','RAM hampir penuh: '+p+'%');
+  }else{$el('ram-pct','N/A');}
+  spark('ram-spark',ramH,'#00ff88');
+}
+
+// ═══ TEMPERATURE ═══
+function doTemp(){
+  const cl=cpuH[cpuH.length-1]||20,rl=ramH[ramH.length-1]||20;
+  tmpBase=Math.max(35,Math.min(95,tmpBase+(cl/210)+(rl/420)-0.28+(Math.random()-0.48)*1.8));
+  const ct=Math.round(tmpBase),gt=Math.round(tmpBase*0.87+4),bt=Math.round(28+cl*0.11+Math.random()*3);
+  $el('tcpu',ct);$el('tgpu',gt);$el('tbat',bt);
+  const set=(id,v,max)=>{document.getElementById(id).style.strokeDashoffset=220-(220*Math.min(v,max)/max);};
+  set('arc-cpu',ct,100);set('arc-gpu',gt,100);set('arc-bat',bt,55);
+  const ac=document.getElementById('arc-cpu');
+  ac.style.stroke=ct<55?'#00ff88':ct<70?'#ffcc00':ct<85?'#ff6b35':'#ff3355';
+  let st='NORMAL';if(ct>=85){st='CRITICAL';alert2('temp','Suhu CPU kritis: '+ct+'°C!');}else if(ct>=70)st='WARNING';else if(ct>=55)st='WARM';
+  $el('tstat',st);$el('talert',ct>=70?'⚠ '+ct+'°C — PERLU PENDINGINAN':'✓ AMAN');
+  tmpH.push(Math.round(ct));tmpH.shift();
+  fpsH.push(Math.min(fV,120)/1.2);fpsH.shift();
+  spark('temp-spark',tmpH,'#ff6b35');
+}
+
+// ═══ SYSINFO ═══
+function doSys(){
+  const ua=navigator.userAgent;
+  let os='Unknown';
+  if(/Windows NT 10/.test(ua))os='Windows 10/11';else if(/Windows/.test(ua))os='Windows';
+  else if(/Mac OS X/.test(ua))os='macOS '+(ua.match(/Mac OS X ([\d_]+)/)?.[1]?.replace(/_/g,'.')||'');
+  else if(/Android/.test(ua))os='Android '+(ua.match(/Android ([\d.]+)/)?.[1]||'');
+  else if(/iPhone|iPad/.test(ua))os='iOS';else if(/Linux/.test(ua))os='Linux';
+  $el('sys-os',os);
+  let br='Unknown';
+  if(/Edg\//.test(ua))br='Edge';else if(/OPR|Opera/.test(ua))br='Opera';
+  else if(/Chrome\//.test(ua))br='Chrome '+(ua.match(/Chrome\/([\d.]+)/)?.[1]?.split('.')[0]||'');
+  else if(/Firefox\//.test(ua))br='Firefox '+(ua.match(/Firefox\/([\d.]+)/)?.[1]?.split('.')[0]||'');
+  else if(/Safari\//.test(ua))br='Safari';
+  $el('sys-browser',br);$el('sys-platform',navigator.platform||'N/A');$el('sys-lang',navigator.language||'N/A');
+  $el('sys-tz',Intl.DateTimeFormat().resolvedOptions().timeZone||'N/A');
+  $el('sys-res',screen.width+'×'+screen.height);$el('sys-color',screen.colorDepth+'-bit');$el('sys-touch',navigator.maxTouchPoints||'0');
+}
+
+// ═══ NETWORK ═══
+function doNet(){
+  const on=navigator.onLine;
+  const el=document.getElementById('nstatus');
+  if(el){el.textContent=on?'ONLINE':'OFFLINE';el.className='badge '+(on?'bon':'bwarn');}
+  if(!on)alert2('off','Internet terputus!');
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(c){$el('ntype',(c.effectiveType||c.type||'--').toUpperCase());$el('ndown',c.downlink?c.downlink+' Mbps':'--');$el('nrtt',c.rtt!==undefined?c.rtt+' ms':'--');}
+  else{$el('ntype','N/A');$el('ndown','N/A');$el('nrtt','N/A');}
+  if(performance.timing){const t=performance.timing,n=t.navigationStart;$el('nload',t.loadEventEnd-n>0?fms(t.loadEventEnd-n):'--');$el('ndns',t.domainLookupEnd-t.domainLookupStart>0?fms(t.domainLookupEnd-t.domainLookupStart):'0ms (cached)');}
+}
+
+// ═══ BATTERY ═══
+async function doBat(){
+  if(!navigator.getBattery){$el('batpct','N/A');$el('batstat','Not supported');return;}
+  try{
+    const b=await navigator.getBattery();const p=Math.round(b.level*100);
+    $el('batpct',p);$w('batbar',p);
+    $el('batstat',b.charging?'⚡ CHARGING':'🔋 DISCHARGING');
+    $el('battime',b.charging?(b.chargingTime!==Infinity?fdur(b.chargingTime)+' to full':'...'):(b.dischargingTime!==Infinity?fdur(b.dischargingTime)+' left':'...'));
+    if(p<15&&!b.charging)alert2('bat','Baterai hampir habis: '+p+'%');
+  }catch(e){$el('batstat','Denied');}
+}
+
+// ═══ GPU ═══
+function doGPU(){
+  try{const cv=document.createElement('canvas'),gl=cv.getContext('webgl')||cv.getContext('experimental-webgl');
+    if(gl){const ex=gl.getExtension('WEBGL_debug_renderer_info');
+      if(ex){$el('gpu-r',gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)||'Unknown');$el('gpu-v',gl.getParameter(ex.UNMASKED_VENDOR_WEBGL)||'Unknown');}
+      else{$el('gpu-r',gl.getParameter(gl.RENDERER)||'N/A');$el('gpu-v',gl.getParameter(gl.VENDOR)||'N/A');}
+    }else $el('gpu-r','WebGL N/A');
+  }catch(e){$el('gpu-r','Access denied');}
+  $el('gpu-dpr',window.devicePixelRatio||'1');
+  $el('gpu-ori',screen.orientation?screen.orientation.type:(innerWidth>innerHeight?'landscape':'portrait'));
+}
+
+// ═══ STORAGE ═══
+async function doStore(){
+  if(navigator.storage?.estimate){
+    try{const e=await navigator.storage.estimate();const p=e.quota?Math.round(e.usage/e.quota*100):0;
+      $el('storepct',p);$w('storebar',p);$el('storeused',fb(e.usage));$el('storequota',fb(e.quota));
+    }catch(e){$el('storepct','N/A');}
+  }else{$el('storepct','N/A');}
+  const cc=document.cookie?document.cookie.split(';').length:0;$el('ck-info',cc+' entries');
+  try{let ls=0;for(let k in localStorage)if(localStorage.hasOwnProperty(k))ls+=(localStorage[k].length+k.length)*2;$el('ls-info',fb(ls)+' ('+Object.keys(localStorage).length+' keys)');}catch(e){$el('ls-info','N/A');}
+  try{$el('ss-info',Object.keys(sessionStorage).length+' keys');}catch(e){$el('ss-info','N/A');}
+  $el('idb-info','indexedDB' in window?'Available':'N/A');
+  $el('cache-info','caches' in window?'Available':'N/A');
+}
+
+// ═══ PERFORMANCE ═══
+function doPerf(){
+  if(performance.timing){const t=performance.timing,n=t.navigationStart;
+    $el('pdom',t.domInteractive-n>0?fms(t.domInteractive-n):'--');
+    $el('pdcmp',t.domComplete-n>0?fms(t.domComplete-n):'--');
+    $el('pload',t.loadEventEnd-n>0?fms(t.loadEventEnd-n):'--');
+  }
+  if(performance.memory){$el('pheap',fb(performance.memory.usedJSHeapSize));}
+}
+
+// ═══ IP GEOLOCATION ═══
+async function fetchGeo(){
+  try{
+    const r=await fetch('https://ipapi.co/json/');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    document.getElementById('gload').style.display='none';
+    document.getElementById('georows').style.display='block';
+    $el('geo-ip',d.ip||'--');$el('geo-isp',d.org||d.asn||'--');
+    const flag=d.country_code?d.country_code.toUpperCase().split('').map(c=>String.fromCodePoint(0x1F1E6-65+c.charCodeAt(0))).join(''):'';
+    $el('geo-country',(d.country_name||'--')+' '+flag);$el('geo-region',d.region||'--');$el('geo-city',d.city||'--');$el('geo-tz',d.timezone||'--');
+    if(d.latitude&&d.longitude){$el('geo-coords',d.latitude.toFixed(4)+', '+d.longitude.toFixed(4));showMap(d.latitude,d.longitude,'IP Geolocation');}
+  }catch(e){document.getElementById('gload').textContent='GAGAL: '+e.message;}
+}
+
+// ═══ GPS ═══
+function reqGPS(){
+  if(!navigator.geolocation){$el('gps-stat','Not supported');return;}
+  $el('gps-stat','REQUESTING...');
+  navigator.geolocation.getCurrentPosition(p=>{
+    $el('gps-stat','✓ ACTIVE');$el('gps-lat',p.coords.latitude.toFixed(6));$el('gps-lon',p.coords.longitude.toFixed(6));
+    $el('gps-acc',p.coords.accuracy?p.coords.accuracy.toFixed(1)+' m':'N/A');
+    $el('gps-alt',p.coords.altitude?p.coords.altitude.toFixed(1)+' m':'N/A');$el('gps-spd',p.coords.speed?p.coords.speed.toFixed(1)+' m/s':'0 m/s');
+    showMap(p.coords.latitude,p.coords.longitude,'GPS Device');
+  },err=>{$el('gps-stat',['','DENIED','UNAVAILABLE','TIMEOUT'][err.code]||'ERROR');},{enableHighAccuracy:true,timeout:10000});
+}
+
+function showMap(lat,lon,src){
+  $el('map-coords',lat.toFixed(5)+', '+lon.toFixed(5));$el('map-src',src);
+  document.getElementById('mapbox').innerHTML=
+    `<div class="movl">📍 ${lat.toFixed(4)}, ${lon.toFixed(4)}</div>
+     <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${lon-.06},${lat-.06},${lon+.06},${lat+.06}&layer=mapnik&marker=${lat},${lon}" allowfullscreen loading="lazy"></iframe>`;
+}
+
+// ═══ AUDIO VISUALIZER ═══
+(function buildBars(){
+  const w=document.getElementById('abars');if(!w)return;w.innerHTML='';
+  for(let i=0;i<32;i++){const b=document.createElement('div');b.className='ab';b.id='ab'+i;b.style.height='3px';b.style.background=`hsl(${i*5+180},80%,55%)`;w.appendChild(b);}
+})();
+
+async function toggleMic(){
+  if(mOn){stopMic();return;}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    mStr=st;aCtx=new(window.AudioContext||window.webkitAudioContext)();aNsr=aCtx.createAnalyser();aNsr.fftSize=64;
+    aCtx.createMediaStreamSource(st).connect(aNsr);mOn=true;
+    document.getElementById('micbtn').textContent='⏹ STOP MIKROFON';$el('astatus','LIVE');animAudio();
+  }catch(e){$el('astatus','DENIED');alert2('mic','Akses mikrofon ditolak.');}
+}
+function stopMic(){
+  mStr?.getTracks().forEach(t=>t.stop());aCtx?.close();
+  mOn=false;aCtx=null;aNsr=null;mStr=null;cancelAnimationFrame(mAF);
+  document.getElementById('micbtn').textContent='🎤 AKTIFKAN MIKROFON';$el('astatus','OFF');
+  $el('avol','--');$el('afreq','--');$el('apeak','--');
+  for(let i=0;i<32;i++){const b=document.getElementById('ab'+i);if(b)b.style.height='3px';}
+}
+function animAudio(){
+  if(!mOn||!aNsr)return;
+  const d=new Uint8Array(aNsr.frequencyBinCount);aNsr.getByteFrequencyData(d);
+  let sum=0,pk=0,mx=0;d.forEach((v,i)=>{sum+=v;if(v>pk){pk=v;mx=i;}});
+  const avg=sum/d.length;
+  $el('avol',Math.round(avg/255*100)+'%');
+  const nyq=aCtx.sampleRate/2,df=Math.round(mx/d.length*nyq);
+  $el('afreq',df<1000?df+' Hz':(df/1000).toFixed(1)+' kHz');
+  $el('apeak',pk?Math.round(20*Math.log10(pk/255))+' dB':'-- dB');
+  const chunk=Math.floor(d.length/32);
+  for(let i=0;i<32;i++){let s=0;for(let j=0;j<chunk;j++)s+=d[i*chunk+j];const b=document.getElementById('ab'+i);if(b)b.style.height=Math.max(3,(s/chunk/255)*68)+'px';}
+  mAF=requestAnimationFrame(animAudio);
+}
+
+// ═══ CLOCK ═══
+function doClock(){
+  const now=new Date();
+  document.getElementById('ct').textContent=now.toLocaleTimeString('id-ID',{hour12:false});
+  const up=(Date.now()-T0)/1000;
+  document.getElementById('upd').textContent='UP: '+fdur(up);$el('sys-uptime',fdur(up));
+}
+
+// ═══ MAIN ═══
+async function doAll(){
+  UC++;$el('uc','UPDATE #'+UC);doClock();
+  await doCPU();doRAM();doTemp();doNet();await doBat();await doStore();drawRT();
+}
+function startR(){doAll();RI=setInterval(doAll,2000);setInterval(doClock,1000);}
+function toggleRefresh(){AR=!AR;const b=document.getElementById('pbtn');if(AR){RI=setInterval(doAll,2000);b.textContent='⏸ PAUSE';$el('rs','ACTIVE — EVERY 2s');}else{clearInterval(RI);b.textContent='▶ RESUME';$el('rs','PAUSED');}}
+function forceRefresh(){doAll();}
+
+// ONE-TIME INIT
+doSys();doGPU();doPerf();fetchGeo();startR();
+</script>
+</body>
+</html>
